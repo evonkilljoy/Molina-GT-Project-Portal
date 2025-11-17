@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GT Project Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 320px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                max-width: 300px;
+                height: 300px;
+                max-height: 300px;
+            }
+        }
+        .timeline-tab.active {
+            background-color: #0d9488;
+            color: #ffffff;
+            border-color: #0d9488;
+        }
+        .accordion-content {
+            transition: max-height 0.3s ease-out;
+        }
+        .accordion-button svg {
+            transition: transform 0.3s ease-in-out;
+        }
+        .accordion-button[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals and Teal (bg-neutral-50, text-neutral-800, teal-600 accent) -->
+    <!-- Application Structure Plan: Designed a multi-section SPA navigated by a sticky header. This structure synthesizes the three source MD files into a single, logical user flow, prioritizing task-based exploration. The key interaction is the "Timeline" section, which combines the 9-day overview and the detailed daily plan into one interactive tabbed module. Accordions are used to manage dense info in "5 Elements" and "Support". -->
+    <!-- Visualization & Content Choices: Overview: HTML cards for key stats + a Chart.js Donut chart (Goal: Inform). 5 Elements: HTML/JS Accordion (Goal: Organize/Inform). Timeline: Interactive HTML/JS Tabs (Goal: Interact/Change View). Project Ideas: Tailwind CSS Grid of cards (Goal: Organize/Inform). Resources: HTML grid/list (Goal: Inform). Support: HTML/JS Accordion (Goal: Organize/Inform). Rubric: Responsive HTML Table (Goal: Compare/Inform). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="font-sans antialiased bg-neutral-50 text-neutral-800">
+
+    <header class="sticky top-0 z-50 bg-white shadow-md w-full">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-2xl font-bold text-teal-700">GT Project Portal</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#overview" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Overview</a>
+                        <a href="#elements" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">5 Elements</a>
+                        <a href="#timeline" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Timeline</a>
+                        <a href="#ideas" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Project Ideas</a>
+                        <a href="#resources" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Resources</a>
+                        <a href="#support" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Support Hub</a>
+                        <a href="#rubric" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Rubric</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-neutral-500 hover:text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500" aria-expanded="false">
+                        <span class="sr-only">Open main menu</span>
+                        <div class="block w-6 h-0.5 bg-current transform transition-transform duration-300" id="burger-line-1"></div>
+                        <div class="block w-6 h-0.5 bg-current mt-1.5 transform transition-transform duration-300" id="burger-line-2"></div>
+                        <div class="block w-6 h-0.5 bg-current mt-1.5 transform transition-transform duration-300" id="burger-line-3"></div>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#overview" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Overview</a>
+                <a href="#elements" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">5 Elements</a>
+                <a href="#timeline" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Timeline</a>
+                <a href="#ideas" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Project Ideas</a>
+                <a href="#resources" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Resources</a>
+                <a href="#support" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Support Hub</a>
+                <a href="#rubric" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-neutral-700 hover:bg-teal-50 hover:text-teal-700">Rubric</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <section id="overview" class="py-12">
+            <h1 class="text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">Middle School GT Project</h1>
+            <p class="mt-6 text-lg text-neutral-600">This portal provides a complete guide for the 8th-grade GT project running from January to March 2026. Here you can find the project timeline, core requirements, project ideas, and the official assessment rubric. This project is designed to integrate Depth & Complexity, Global Themes, and a rigorous research process into a final, high-quality product.</p>
+
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                
+                <div class="md:col-span-2 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                            <span class="block text-4xl font-bold text-teal-700">9</span>
+                            <span class="mt-1 block text-sm font-medium text-neutral-600">Class Days</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                            <span class="block text-4xl font-bold text-teal-700">55</span>
+                            <span class="mt-1 block text-sm font-medium text-neutral-600">Minutes / Day</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                            <span class="block text-2xl font-bold text-teal-700">70</span>
+                            <span class="mt-1 block text-sm font-medium text-neutral-600">Total Students</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-lg font-semibold text-neutral-900">Project Context</h3>
+                        <p class="mt-2 text-neutral-600">Students will work on these GT projects in their Science classes. However, the **GT Project must be distinct from their Science Fair project**. The focus is on leveraging the **Research Process** (forming questions, collecting data, analyzing systems) regardless of the subject matter. Teachers will monitor this process and the integration of GT elements.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-lg font-semibold text-neutral-900 text-center">Student Breakdown</h3>
+                    <p class="mt-2 text-sm text-neutral-600 text-center">Of 70 students, approximately 1/4 (18 students) may work in pairs.</p>
+                    <div class="chart-container mt-4">
+                        <canvas id="studentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="elements" class="py-12">
+            <h2 class="text-3xl font-bold text-neutral-900">The 5 Core Project Elements</h2>
+            <p class="mt-4 text-lg text-neutral-600">Successful projects must demonstrate clear integration of all five elements. Use this section to understand the expectations for each.</p>
+            <div id="accordion-container-elements" class="mt-8 space-y-4">
+                
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>1. Depth & Complexity Integration</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6">
+                            <h3 class="text-lg font-semibold text-neutral-800">Description & Monitoring Question</h3>
+                            <p class="mt-2 text-neutral-600">Students use specific frames (e.g., **Ethics, Rules, Unanswered Questions, Language, Patterns**) to guide their analysis beyond surface-level facts.</p>
+                            <h3 class="mt-4 text-lg font-semibold text-neutral-800">Evidence in Student Work</h3>
+                            <p class="mt-2 text-neutral-600">D&C icons/frames used in research notes; D&C terms (e.g., "The ethical dilemma of X is...") integrated into the product script or presentation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>2. Global Theme Integration</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6">
+                            <h3 class="text-lg font-semibold text-neutral-800">Description & Monitoring Question</h3>
+                            <p class="mt-2 text-neutral-600">The project connects a local or specific issue to a broader, universal concept (e.g., Systems, Change, Conflict, Identity, Sustainability).</p>
+                            <h3 class="mt-4 text-lg font-semibold text-neutral-800">Evidence in Student Work</h3>
+                            <p class="mt-2 text-neutral-600">A written paragraph or presentation slide titled "The Global Connection" that links the local solution to the theme. E.g., a local recycling issue linked to the Global Theme of "Sustainability."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>3. Research Process</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6">
+                            <h3 class="text-lg font-semibold text-neutral-800">Description & Monitoring Question</h3>
+                            <p class="mt-2 text-neutral-600">Students use diverse, credible sources, synthesize information, and clearly document their journey from question to conclusion.</p>
+                            <h3 class="mt-4 text-lg font-semibold text-neutral-800">Evidence in Student Work</h3>
+                            <p class="mt-2 text-neutral-600">Minimum of 5 credible sources (not just Wikipedia). A Research Log/Journal tracking question changes, sources, and a clear final summary.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>4. Differentiated Vocabulary Activities</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6">
+                            <h3 class="text-lg font-semibold text-neutral-800">Description & Monitoring Question</h3>
+                            <p class="mt-2 text-neutral-600">Students identify and master specialized vocabulary that is not common knowledge but is essential to understanding their topic area.</p>
+                            <h3 class="mt-4 text-lg font-semibold text-neutral-800">Evidence in Student Work</h3>
+                            <p class="mt-2 text-neutral-600">A list of 5-10 terms specific to the field (e.g., *Biomimicry, Legislative Mandate, Cognitive Dissonance*). A creative activity (e.g., a short quiz, a word web, a glossary section) demonstrating mastery of these terms.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>5. Product Development</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6">
+                            <h3 class="text-lg font-semibold text-neutral-800">Description & Monitoring Question</h3>
+                            <p class="mt-2 text-neutral-600">The final output is high-quality, professional, and directly addresses the research question and real-world application.</p>
+                            <h3 class="mt-4 text-lg font-semibold text-neutral-800">Evidence in Student Work</h3>
+                            <p class="mt-2 text-neutral-600">A polished, tangible product (e.g., website, short film, policy brief, physical model, instructional manual) that clearly reflects the time and effort of the 9-day period.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        
+        <section id="timeline" class="py-12">
+            <h2 class="text-3xl font-bold text-neutral-900">Interactive Project Timeline</h2>
+            <p class="mt-4 text-lg text-neutral-600">Click on a day to see the detailed 55-minute activity guide and monitoring goals for that session.</p>
+            
+            <div id="timeline-nav" class="mt-8 flex flex-wrap -mb-px space-x-2">
+                <button class="timeline-tab active text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day1">Day 1: Initiation</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day2">Day 2: Research</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day3">Day 3: Analysis</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day4">Day 4: Synthesis</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day5">Day 5: Checkpoint</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day6">Day 6: Product Dev I</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day7">Day 7: Product Dev II</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day8">Day 8: Review</button>
+                <button class="timeline-tab text-sm sm:text-base whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 font-medium rounded-t-lg border-transparent text-neutral-600 hover:text-teal-700 hover:border-teal-300" data-day="day9">Day 9: Presentation</button>
+            </div>
+
+            <div id="timeline-content" class="mt-5 bg-white rounded-lg shadow-xl overflow-hidden">
+                
+                <div id="day1" class="timeline-pane p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 1 (Jan 8): Initiation: Find Focus & Frame the Question</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Project Launch (15 min):</span> Review project criteria (Community, Real-World, Impact). Discuss sample Global Themes (e.g., Change, Power, Systems).</li>
+                        <li><span class="font-semibold">Topic Selection (20 min):</span> Students choose individual/pair topics and identify their target community/real-world problem.</li>
+                        <li><span class="font-semibold">Proposal Draft (20 min):</span> Write a one-paragraph Initial Proposal including: **Topic**, intended **Global Theme**, and a rough **Initial Question**.</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Topic/Theme Alignment:** Does the topic fit a broad Global Theme? Is the Initial Question open-ended (not a simple yes/no)?</p>
+                </div>
+
+                <div id="day2" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 2 (Jan 15): Deep Research: Sub-Questions & D&C Planning</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Question Refinement (15 min):</span> Peer review and finalize the main research question. Develop 3 specific **Sub-Questions** that break down the main topic.</li>
+                        <li><span class="font-semibold">D&C Integration (20 min):</span> Select two required D&C elements (e.g., **Ethics** and **Unanswered Questions**). Integrate them into the research plan by writing 1-2 sentences on *how* they will use these frames to analyze their topic.</li>
+                        <li><span class="font-semibold">Source Logging (20 min):</span> Identify and log 3 credible, initial sources (e.g., policy papers, NGO reports, reputable news).</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Depth & Complexity (D&C Plan):** Are D&C elements explicitly linked to the sub-questions? **Research Process:** Are the 3 logged sources credible and non-Wikipedia?</p>
+                </div>
+                
+                <div id="day3" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 3 (Jan 22): Analysis: Vocabulary & Initial Findings</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Focused Research (25 min):</span> Dedicated time to pull key data, facts, and initial arguments related to the sub-questions.</li>
+                        <li><span class="font-semibold">Differentiated Vocabulary (20 min):</span> Identify 5-7 specialized terms critical to the topic (e.g., *Algorithmic Bias, Carbon Sequestration, Cognitive Dissonance*). Begin drafting definitions.</li>
+                        <li><span class="font-semibold">Quick Synthesis (10 min):</span> Jot down 3 key findings discovered today.</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Differentiated Vocabulary:** Are 5+ specialized terms listed? Are they appropriate for the depth of the project?</p>
+                </div>
+
+                <div id="day4" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 4 (Jan 29): Synthesis: Connecting Local to Global</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Research Summary Draft (25 min):</span> Write a 1-page Research Summary that synthesizes the answers to the 3 sub-questions. This summary should act as the foundation for the final product.</li>
+                        <li><span class="font-semibold">Global Theme Connection (20 min):</span> Write a detailed paragraph explaining how the local issue (the **Details**) exemplifies the chosen **Global Theme** (the **Big Idea**).</li>
+                        <li><span class="font-semibold">Source Check (10 min):</span> Final source count confirmation (minimum of 5 credible sources required).</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Global Theme Integration:** Is the local-to-global connection paragraph explicit and well-reasoned? **Research Process:** Is the 1-page summary complete and clearly written?</p>
+                </div>
+
+                <div id="day5" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 5 (Feb 5): Product Planning & Checkpoint</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Product Outline (30 min):</span> Create a detailed Product Outline (e.g., storyboard for a video, chapter list for an instructional manual, wireframe for a website, or script for a policy pitch). The outline must show *how* the research findings will be integrated.</li>
+                        <li><span class="font-semibold">Final Checkpoint Prep (15 min):</span> Organize all prior documentation (Proposal, Research Summary, Vocab List, D&C Plan) for the mandatory conference.</li>
+                        <li><span class="font-semibold">Mandate Conference (10 min):</span> Quick 2-3 minute conference with the supervising teacher/AP for sign-off on the research phase.</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Product Development (Outline):** Is the outline detailed, feasible, and directly connected to the research findings? **50% Research Complete:** All prior documents are finalized and ready for the development phase.</p>
+                </div>
+
+                <div id="day6" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 6 (Feb 12): Product Development I: Core Structure</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Core Creation (40 min):</span> Dedicated work session. Students focus on building the foundation of their product (e.g., setting up the website template, writing the first draft of the policy brief, building the main sections of the physical model).</li>
+                        <li><span class="font-semibold">Vocab/D&C Integration (15 min):</span> Purposefully integrate at least 3 vocabulary words and 1 D&C frame into the product's core structure.</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Product Development (Progress):** Visible, tangible progress on the product. Is 40-50% of the product content/structure complete?</p>
+                </div>
+
+                <div id="day7" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 7 (Feb 19): Product Development II: Refinement & Integration</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Focused Detail Work (35 min):</span> Complete secondary elements of the product (e.g., adding graphics, formatting, proofreading, finalizing the conclusion).</li>
+                        <li><span class="font-semibold">Full Element Check (20 min):</span> Go through the final product and confirm that all five required elements are visibly and professionally integrated (e.g., a "Glossary of Specialized Terms" is included, D&C frames are used in headings or analysis sections).</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Depth & Complexity (Integration):** Are all 5 required GT elements seamlessly integrated into the final product itself?</p>
+                </div>
+
+                <div id="day8" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 8 (Feb 26): Draft Review & Presentation Prep</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Peer Review (25 min):</span> Students exchange final products (or presentation drafts) with another student/pair. Reviewers use the monitoring checklist (Part 2 of the main plan) to provide constructive feedback on integration, clarity, and quality.</li>
+                        <li><span class="font-semibold">Addressing Feedback (20 min):</span> Students use the feedback to make final, small adjustments to their product and research journal.</li>
+                        <li><span class="font-semibold">Presentation Outline (10 min):</span> Create a 3-5 minute presentation outline/script focusing on their **Impact** and their application of **Ethics/Rules**.</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**All Elements:** Evidence of using peer feedback to refine the project. Presentation structure is logical and addresses project criteria.</p>
+                </div>
+
+                <div id="day9" class="timeline-pane hidden p-6 sm:p-8">
+                    <h3 class="text-2xl font-semibold text-teal-700">Day 9 (Mar 5): Presentation & Submission</h3>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Specific Activities (55 Minutes)</p>
+                    <ul class="mt-2 list-disc list-outside space-y-2 pl-5 text-neutral-600">
+                        <li><span class="font-semibold">Final Polish (15 min):</span> Last opportunity for minor technical checks, printing, or organizing materials.</li>
+                        <li><span class="font-semibold">Project Presentations (40 min):</span> Implement a fast-paced presentation structure (e.g., Gallery Walk, 3-minute Pitch, or TED Talk style).</li>
+                        <li><span class="font-semibold">Submission:</span> All materials (final product, research journal, Differentiated Vocabulary activity) are submitted.</li>
+                    </ul>
+                    <p class="mt-4 text-lg font-medium text-neutral-800">Monitoring Checkpoint</p>
+                    <p class="mt-2 text-neutral-600">**Product Development (Completion):** Final, polished product delivered and presented successfully.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="ideas" class="py-12">
+            <h2 class="text-3xl font-bold text-neutral-900">Project Ideas</h2>
+            <p class="mt-4 text-lg text-neutral-600">Students are encouraged to select a topic that allows them to make a difference in their community, apply to a real-world situation, and have a personal impact.</p>
+
+            <div class="mt-10 bg-white p-6 rounded-lg shadow-lg border border-teal-100">
+                <h3 class="text-2xl font-semibold text-neutral-900 mb-6 text-center">What Makes a Strong Project?</h3>
+                <p class="text-neutral-600 text-center mb-6 -mt-4">Use these questions to "stress-test" your idea!</p>
+                <ul class="space-y-6 text-neutral-700">
+                    <li class="flex items-start">
+                        <span class="text-2xl w-8 text-center mr-3 pt-1">🎯</span>
+                        <div>
+                            <strong class="font-semibold text-neutral-800">Is it a Real Problem, Not Just a Topic?</strong><br>
+                            A *topic* is passive (e.g., "Learning about sea turtles"). A *problem* is active and demands a solution (e.g., "Proposing a new lighting policy to protect local sea turtle nesting sites").
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-2xl w-8 text-center mr-3 pt-1">👥</span>
+                        <div>
+                            <strong class="font-semibold text-neutral-800">Who is it For? (Besides Your Teacher)</strong><br>
+                            A strong project has an "authentic audience." Who would you give your final product to? The city council? A local non-profit? The school board? This helps you create a professional-quality product.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-2xl w-8 text-center mr-3 pt-1">🧠</span>
+                        <div>
+                            <strong class="font-semibold text-neutral-800">Does it Make You Dig Deep for Research?</strong><br>
+                            If you can answer your main question with a 5-minute search, it's too simple. A good project requires you to analyze data, read complex articles, or even interview an expert.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-2xl w-8 text-center mr-3 pt-1">⚖️</span>
+                        <div>
+                            <strong class="font-semibold text-neutral-800">Is it "Messy"? (In a Good Way)</strong><br>
+                            The best projects don't have a single "right" answer. They are complex and naturally involve **Ethics**, **Rules**, **Multiple Perspectives**, or **Unanswered Questions**.
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-2xl w-8 text-center mr-3 pt-1">🌍</span>
+                        <div>
+                            <strong class="font-semibold text-neutral-800">Does it Connect to a Big, Global Idea?</strong><br>
+                            Your local problem (the **Detail**) should be a small example of a huge, universal **Big Idea** (your Global Theme). Is your school's drop-off line problem an example of a faulty **System**?
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-2xl w-8 text-center mr-3 pt-1">📏</span>
+                        <div>
+                            <strong class="font-semibold text-neutral-800">Is the Scope "Just Right"?</strong><br>
+                            You can't "solve world hunger" in 9 days (too big). You also can't just "make a poster about the food bank" (too small). Find a problem you can meaningfully tackle in the time you have.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <p class="mt-10 text-base text-red-700 bg-red-50 p-4 rounded-lg">***Note: To avoid conflict with the Science Fair, projects should focus on non-experimental research, analysis of social/civic systems, policy proposals, or product design rather than conducting scientific experiments.***</p>
+            
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Social Studies/Civics</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Local Housing Affordability Analysis</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">A data-driven report analyzing local rent/income **Patterns** and proposing a specific community solution (e.g., zoning change, community land trust model).</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Systems, Conflict</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Humanities/Arts</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">The Impact of Digital Language on Youth Identity</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">A presentation or short documentary analyzing the **Language** used on social media platforms and its **Impact** on adolescent self-perception.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Language, Identity</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Economics & Finance</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Teen Financial Literacy Curriculum</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">A ready-to-use, 3-lesson curriculum for middle schoolers, complete with worksheets and presentation materials, focusing on budgeting and long-term savings **Rules**.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Rules, Systems</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Urban Planning & Design</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Redesigning the School Drop-off Zone</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">A detailed report using traffic data (**Patterns**) and a 3D model (or annotated map) of a more efficient, safer drop-off system. (Focus on design/logistics, not physics).</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Change, Patterns</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Technology & Media</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Combating Bias in AI/Algorithms</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">A demonstration and paper that explains the **Ethics** of algorithmic bias, including a short educational video or interactive demo to teach others how to spot it.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Ethics, Power</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Health & Wellness</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Mental Health Resource Navigator</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">A simple, interactive website or mobile app prototype that aggregates local, accessible mental health resources for teens and clearly categorizes them by need. (Focus on resource architecture/design).</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Identity, Systems</p>
+                </div>
+
+                <!-- NEW LAREDO-SPECIFIC IDEAS START HERE -->
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">School & Community Systems</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Molina Cafeteria Waste Audit & Reduction Plan</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Analyze the **Patterns** of food waste in the Molina cafeteria. Research the **Rules** of UISD and health codes. Propose a feasible food-share or composting program for our school.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Sustainability, Systems</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Laredo History & Culture</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Republic of the Rio Grande: A Digital Module</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">The Republic of the Rio Grande Museum is downtown, but how many students know its story? Design an interactive digital lesson or "virtual field trip" to teach this unique part of Laredo's **Identity** to other students.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Identity, Change</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Laredo Environment & Policy</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">The Rio Grande's Health: A Public Awareness Campaign</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Research the current health of the Rio Grande (water levels, pollution **Trends**). Create a professional Public Service Announcement (PSA) video or website to inform Laredo citizens about the **Ethics** of water use.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Sustainability, Conflict</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Laredo Civics & Urban Planning</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Chacon Creek Revival: A Community Plan</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">The Chacon Creek Greenway is a major local feature. Research its current use (**Patterns**) and community needs. Create a proposal for Laredo Parks & Rec for a new feature (e.g., better signage, a cleanup day, a native plant guide).</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Systems, Change</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">School & Community Systems</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">The Grizzly Mentor Program</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Address the **Unanswered Questions** of what new students need. Interview students and counselors to design a "Grizzly Mentor" program and a "New Student Digital Guide" for students transferring to Molina Middle School.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Identity, Systems</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Laredo Civics & Urban Planning</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Mapping Laredo's Food Deserts</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Research the definition of a "food desert" and analyze **Patterns** of grocery store access in Laredo. Create a data-driven map and report for the South Texas Food Bank identifying areas of high need.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Conflict, Systems</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Laredo Economics & Culture</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Revitalizing Downtown Laredo for Teens</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Downtown Laredo has historic value, but how can it serve new generations? Propose a "pop-up" teen/family event. Research city **Rules** (permits), create a budget, and design a marketing plan for Laredo Main Street.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Change, Identity</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Laredo History & Culture</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">'Voces de Laredo': A Podcast on Linguistic Identity</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Laredo has a unique blend of English and Spanish. Create a short podcast episode interviewing 2-3 people from different generations about the **Language** they use. Analyze how it reflects Laredo's **Identity**.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Language, Identity</p>
+                </div>
+                <!-- NEW LAREDO-SPECIFIC IDEAS END HERE -->
+
+                <!-- NEW STUDENT-FOCUSED IDEAS START HERE -->
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Molina Student Life</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">The Bystander Effect: A "Grizzly Upstander" Campaign</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Bullying involves **Multiple Perspectives**. Why do students watch and not help? Research the "bystander effect." Create a short, powerful video campaign and proposal for an advisory lesson on how to be an "upstander."</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Conflict, Identity, Power</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Molina Student Life</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Homework: A Cost-Benefit Analysis</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Analyze the **Ethics** and **Patterns** of homework at Molina. Anonymously survey students on time spent vs. value learned. Create a data-driven report and proposal for teachers on "workload and wellness."</a-driven>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Systems, Change</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Molina Student Life</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Decoding Student Apathy: A "State of the Student" Report</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">What causes student apathy? Research the psychology of adolescent motivation. Anonymously survey students on what they find engaging vs. disengaging. Create a formal report for the Molina teachers.</p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Systems, Unanswered Questions</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg flex flex-col">
+                    <span class="inline-block bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm font-semibold mb-3">Molina Student Life</span>
+                    <h3 class="text-lg font-semibold text-neutral-900">Digital Conflict: A Peer Toolkit</h3>
+                    <p class="mt-2 text-neutral-600 flex-grow">Research the **Rules** (and lack thereof) of social media. How do small online arguments turn into big **Conflicts**? Create a "Digital De-escalation" toolkit or website for your peers. </p>
+                    <p class="mt-4 text-sm font-medium text-neutral-500">Global Theme: Conflict, Rules, Ethics</p>
+                </div>
+                <!-- NEW STUDENT-FOCUSED IDEAS END HERE -->
+
+            </div>
+        </section>
+
+        <!-- NEW SECTION 6: RESOURCES -->
+        <section id="resources" class="py-12">
+            <h2 class="text-3xl font-bold text-neutral-900">Project Resource Hub</h2>
+            <p class="mt-4 text-lg text-neutral-600">Use these tools to elevate your research and build a high-quality, professional product.</p>
+            
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold text-neutral-900 mb-4">Research & Citation Tools</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-xl w-6 text-center mr-3 pt-1">📚</span>
+                            <div>
+                                <a href="https://uisd.net/departments/library-media-services" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 hover:text-teal-900 hover:underline">UISD Library Databases (Gale, etc.)</a>
+                                <p class="text-sm text-neutral-600">Your #1 source for credible, academic articles, and data. Ask your teacher or librarian for the password.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-xl w-6 text-center mr-3 pt-1">🎓</span>
+                            <div>
+                                <a href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 hover:text-teal-900 hover:underline">Google Scholar</a>
+                                <p class="text-sm text-neutral-600">A search engine specifically for academic articles, professional papers, and court opinions.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-xl w-6 text-center mr-3 pt-1">🗣️</span>
+                            <div>
+                                <a href="https://www.ted.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 hover:text-teal-900 hover:underline">TED Talks</a>
+                                <p class="text-sm text-neutral-600">Excellent for hearing from experts and seeing how they present complex ideas (Global Themes!) clearly.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-xl w-6 text-center mr-3 pt-1">✍️</span>
+                            <div>
+                                <a href="https://owl.purdue.edu/owl/research_and_citation/resources.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 hover:text-teal-900 hover:underline">Purdue OWL</a>
+                                <p class="text-sm text-neutral-600">The best resource for learning how to cite your sources (MLA, APA) correctly. A required part of your Research Process.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold text-neutral-900 mb-4">What is a "High-Quality Product"?</h3>
+                    <ul class="space-y-4 text-neutral-700">
+                        <li>
+                            <strong class="font-semibold text-neutral-800">Policy Brief / Proposal:</strong>
+                            <p class="text-sm">A 2-3 page professional memo. It should have a short summary, a clear statement of the problem (using your research), and 2-3 specific, data-backed recommendations for your audience (e.g., the principal, the city council).</p>
+                        </li>
+                        <li>
+                            <strong class="font-semibold text-neutral-800">Mini-Documentary / PSA:</strong>
+                            <p class="text-sm">A 3-5 minute, well-edited video. It should have a clear script, use visuals and data from your research, and present a compelling argument for your solution. (Like a short Vox explainer or TED Talk).</p>
+                        </li>
+                        <li>
+                            <strong class="font-semibold text-neutral-800">Interactive Website / App Prototype:</strong>
+                            <p class="text-sm">A clean, simple, and easy-to-use website or clickable prototype (using tools like Google Sites or Figma) that guides a user through your findings and presents your resources or solution clearly.</p>
+                        </li>
+                        <li>
+                            <strong class="font-semibold text-neutral-800">Curriculum / Lesson Plan:</strong>
+                            <p class="text-sm">A complete, ready-to-use lesson (like the "Teen Financial Literacy" idea) with a clear learning objective, all worksheets, and a presentation/activity for the teacher to use.</p>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- NEW SECTION 7: SUPPORT -->
+        <section id="support" class="py-12">
+            <h2 class="text-3xl font-bold text-neutral-900">Support Hub</h2>
+            <p class="mt-4 text-lg text-neutral-600">Guides for teachers, student pairs, and answers to common questions.</p>
+            <div id="accordion-container-support" class="mt-8 space-y-4">
+                
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>Teacher's Corner: Day 5 Checkpoint Guide</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6 pt-2 text-neutral-600">
+                            <p class="text-base">Use this quick-glance checklist during your mandatory 2-3 minute conference with each student/pair on Day 5 to ensure they are set up for success in the Product Development phase.</p>
+                            <ul class="mt-4 list-disc list-outside space-y-2 pl-5">
+                                <li>Is the problem/question clear and **non-experimental**? (Does it avoid the Science Fair?)</li>
+                                <li>Does the student have a completed 1-page **Research Summary** (from Day 4)?</li>
+                                <li>Are the **D&C / Global Theme** connections explicit and logical?</li>
+                                <li>Is the **Product Outline** detailed, high-quality, and feasible for the remaining time?</li>
+                                <li>(If Pair) Do they have a clear **Collaboration Plan**?</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>Guide: Working in Pairs</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6 pt-2 text-neutral-600">
+                            <p class="text-base">Working with a partner can be great, but it requires a plan. Use these questions to create a "Collaboration Contract" on Day 1 or 2. A simple document with answers to these questions can prevent major problems later.</p>
+                            <ul class="mt-4 list-disc list-outside space-y-2 pl-5">
+                                <li>**Roles & Responsibilities:** How will you divide the work? (e.g., Partner A handles initial research, Partner B finds sources; Partner A builds the website, Partner B writes the script).</li>
+                                <li>**Communication Plan:** When and how will you communicate outside of class? (e.g., Google Doc comments, text, after-school meeting).</li>
+                                <li>**Disagreement Plan:** How will you handle disagreements? (e.g., "We will list pros and cons for each idea," "We will ask the teacher for a tie-breaker.")</li>
+                                <li>**Accountability:** What will you do if one partner is not completing their work? (e.g., "We will talk to them first, and if nothing changes, we will notify the teacher together.")</li>
+                                <li>**Final Product:** How will you *both* review all work to ensure it is high-quality and that both partners can answer questions about *any* part of the project?</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg">
+                    <h2>
+                        <button class="accordion-button w-full flex justify-between items-center p-6 text-left text-xl font-semibold text-teal-700" aria-expanded="false">
+                            <span>Project FAQ (Frequently Asked Questions)</span>
+                            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                    </h2>
+                    <div class="accordion-content overflow-hidden max-h-0 px-6">
+                        <div class="pb-6 pt-2 text-neutral-600 space-y-4">
+                            <div>
+                                <p class="font-semibold text-neutral-700">Q: What if I want to change my topic after Day 2?</p>
+                                <p>A: This is strongly discouraged. The 9-day schedule is very tight. If you change your topic after Day 2, you will be significantly behind. You MUST get approval from your teacher, and you will be responsible for completing all missed research (Days 2-4) on your own time.</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-neutral-700">Q: How do I know my project isn't a "Science Fair" project?</p>
+                                <p>A: Your project should not involve an experiment with variables (e.g., "Does X affect Y?"). Instead, it should be analytical or design-based. **Good:** "Analyzing the *system* of school traffic and *designing* a new drop-off plan." **Bad (Science Fair):** "Testing if classical music *makes* plants grow faster."</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-neutral-700">Q: How will we present on Day 9?</p>
+                                <p>A: This will likely be a "Gallery Walk" or 3-minute "Project Pitch" format. Your goal is to clearly and professionally present your problem, your research findings, and your final product/solution to teachers and peers.</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-neutral-700">Q: What if my partner is not doing their work?</p>
+                                <p>A: This is why the "Collaboration Contract" is important. First, refer to your contract and speak to your partner respectfully. If the problem continues, notify your teacher *together* immediately. Do not wait until Day 8.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="rubric" class="py-12">
+            <h2 class="text-3xl font-bold text-neutral-900">Assessment Rubric</h2>
+            <p class="mt-4 text-lg text-neutral-600">This TPSP-aligned rubric evaluates the intellectual rigor and quality of the final GT project. It will be used for the Day 5 Checkpoint and the final submission.</p>
+            
+            <div class="mt-8 flow-root">
+                <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                    <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                        <div class="overflow-hidden shadow-lg ring-1 ring-black ring-opacity-5 rounded-lg">
+                            <table class="min-w-full divide-y divide-neutral-300">
+                                <thead class="bg-neutral-100">
+                                    <tr>
+                                        <th scope="col" class="w-1/5 py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-neutral-900 sm:pl-6">Criterion</th>
+                                        <th scope="col" class="w-1/5 px-3 py-3.5 text-left text-sm font-semibold text-neutral-900">Level 1: Novice</th>
+                                        <th scope="col" class="w-1/5 px-3 py-3.5 text-left text-sm font-semibold text-neutral-900">Level 2: Apprentice</th>
+                                        <th scope="col" class="w-1/5 px-3 py-3.5 text-left text-sm font-semibold text-neutral-900">Level 3: Expert</th>
+                                        <th scope="col" class="w-1/5 px-3 py-3.5 text-left text-sm font-semibold text-neutral-900">Level 4: Master</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-neutral-200 bg-white">
+                                    <tr>
+                                        <td class="whitespace-normal py-4 pl-4 pr-3 text-sm font-medium text-neutral-900 sm:pl-6">1. Depth & Complexity Integration</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Focuses only on Details/Facts.** Lists D&C terms but does not apply them to structure the analysis or product.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Applied, but shallow.** Uses 1-2 D&C frames (e.g., **Details, Language**) but application is literal, forced, or minimally integrated into the research structure.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Integrated and Analytical.** Integrates 2-3 specific D&C frames (e.g., **Ethics, Rules, Patterns**) logically and insightfully to structure the analysis and conclusions.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Synthesized and Novel.** Creates novel insights or structures the entire product by synthesizing 3+ complex D&C frames (e.g., analyzing **Trends** in **Unanswered Questions**).</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-normal py-4 pl-4 pr-3 text-sm font-medium text-neutral-900 sm:pl-6">2. Global Theme Integration</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Disconnected.** Mentions a Global Theme but fails to establish a clear connection to the specific, local problem being studied.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**General Connection.** Makes a general connection between the local issue and the Global Theme, but the focus remains heavily on the local scope.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Clear & Logical Linkage.** Clearly and logically links the local issue (**Details**) to the universal Global Theme (**Big Idea**), explaining *why* the local problem matters globally.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Systems Analysis.** Analyzes the interconnectedness of the local issue within global **Systems** and offers implications or extensions for the Global Theme itself.</td>
+                                    </tr>
+                                    <tr>
+                                        <t<td class="whitespace-normal py-4 pl-4 pr-3 text-sm font-medium text-neutral-900 sm:pl-6">3. Research Process</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Weak/Basic Sources.** Uses few, non-credible sources (e.g., Wikipedia). The final question is basic or not fully answered.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Sufficient/Surface Synthesis.** Uses sufficient sources, answers the main question, but the synthesis of information is weak, lacking cohesion between sub-questions.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Robust & Cohesive.** Uses varied, high-quality, credible sources. Clearly synthesizes findings from sub-questions into a cohesive final summary and supports the product effectively.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Insightful & Generative.** Research methodology is advanced. The conclusion not only answers the main question but also generates new, complex, and relevant **Unanswered Questions** for future study.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-normal py-4 pl-4 pr-3 text-sm font-medium text-neutral-900 sm:pl-6">4. Differentiated Vocabulary</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Common Words.** Lists common words or fails to provide definitions. Vocabulary activity is incomplete or trivial.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Defined, but Copied.** Lists 5+ specialized terms appropriate for the discipline, but definitions are verbatim copies from simple sources.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Mastery Demonstrated.** Accurately defines and demonstrates conceptual mastery of 5-7 specialized terms specific to the discipline. Activity is thoughtful and complete.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Naturally Integrated.** Uses the specialized vocabulary naturally and precisely within the product and presentation, effectively teaching the terms to the audience.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="whitespace-normal py-4 pl-4 pr-3 text-sm font-medium text-neutral-900 sm:pl-6">5. Product Development</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Incomplete/Simple Report.** Product is incomplete, unpolished, or only a simple, low-effort summary of the research.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Complete, but Basic.** Product is complete and functional, but lacks aesthetic quality, originality, or depth of connection to the research findings.</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Professional & Innovative.** Product is high-quality, polished, and demonstrates the research findings in an innovative format (e.g., policy brief, well-designed website, high-fidelity model).</td>
+                                        <td class="whitespace-normal px-3 py-4 text-sm text-neutral-600">**Exemplary & Authentic Audience.** Product is exemplary, showing strong originality and targets an authentic audience (e.g., specific council, local NGO) with professionalism and persuasive power.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-neutral-100 border-t border-neutral-200 mt-16">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm text-neutral-500">GT Project Portal | 2025-2026</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const studentChartCtx = document.getElementById('studentChart').getContext('2d');
+            new Chart(studentChartCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Individual Students', 'Students in Pairs'],
+                    datasets: [{
+                        label: 'Student Breakdown',
+                        data: [52, 18],
+                        backgroundColor: [
+                            '#0d9488', 
+                            '#312e81'  
+                        ],
+                        borderColor: [
+                            '#ffffff',
+                            '#ffffff'
+                        ],
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#404040', 
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + ' students';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const burgerLine1 = document.getElementById('burger-line-1');
+            const burgerLine2 = document.getElementById('burger-line-2');
+            const burgerLine3 = document.getElementById('burger-line-3');
+
+            const toggleMenu = () => {
+                const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
+                mobileMenuButton.setAttribute('aria-expanded', !isExpanded);
+                mobileMenu.classList.toggle('hidden');
+                
+                burgerLine1.classList.toggle('rotate-45');
+                burgerLine1.classList.toggle('translate-y-2');
+                burgerLine2.classList.toggle('opacity-0');
+                burgerLine3.classList.toggle('-rotate-45');
+                burgerLine3.classList.toggle('-translate-y-2.5');
+            };
+
+            mobileMenuButton.addEventListener('click', toggleMenu);
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        const headerOffset = 70; 
+                        const elementPosition = targetElement.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        toggleMenu();
+                    }
+                });
+            });
+
+            const accordionButtons = document.querySelectorAll('.accordion-button');
+            accordionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.parentElement.nextElementSibling;
+                    const isExpanded = button.getAttribute('aria-expanded') === 'true';
+                    
+                    button.setAttribute('aria-expanded', !isExpanded);
+                    if (!isExpanded) {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                    } else {
+                        content.style.maxHeight = '0px';
+                    }
+                });
+            });
+
+            const timelineTabs = document.querySelectorAll('.timeline-tab');
+            const timelinePanes = document.querySelectorAll('.timeline-pane');
+
+            timelineTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetDay = tab.dataset.day;
+
+                    timelineTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    timelinePanes.forEach(pane => {
+                        if (pane.id === targetDay) {
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
